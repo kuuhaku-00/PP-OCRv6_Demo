@@ -187,10 +187,48 @@ outputs/
 
 JSON 中保留坐标，调用方可以按具体业务继续处理。
 
+## 参数速度测试
+
+使用根目录 `benchmark.py` 对 `data/` 中的图片和 PDF 执行参数矩阵测试，并生成 Markdown 对比报告：
+
+```bash
+# 默认测试 tiny/small/medium × fast/standard，PDF 强制 OCR
+python benchmark.py
+
+# 显式指定模型、预处理配置、DPI 和 CPU 线程
+python benchmark.py \
+  --models tiny small medium \
+  --profiles fast standard robust \
+  --dpis 120 144 200 \
+  --threads auto 4 8 \
+  --det-limit-side-lens 64 960 \
+  --det-thresholds 0.2 0.3 \
+  --det-box-thresholds 0.5 0.6 \
+  --det-unclip-ratios 1.5 2.0 \
+  --rec-score-thresholds 0.0 0.5 \
+  --rec-batch-sizes 1 6
+
+# 指定报告路径
+python benchmark.py --output benchmarks/参数测试报告.md
+```
+
+默认场景共 6 组：
+
+- 三种模型：`tiny`、`small`、`medium`；
+- 两种预处理配置：`fast`、`standard`；
+- PDF 使用 `ocr` 模式，确保不同模型真正参与 PDF 测试；
+- 每个场景在独立进程中执行，避免模型缓存到内存造成场景间干扰。
+
+可测试的参数维度包括模型规格、预处理配置、PDF DPI、CPU 线程、检测边长及限制方式、检测阈值、文本框阈值、扩张比例、识别阈值和识别 Batch Size。所有列表参数会组成笛卡尔积。
+
+报告统计墙钟耗时、模型初始化、图片推理、PDF OCR、纯 OCR 耗时、吞吐、识别行数和平均置信度。原始输出、日志及汇总 JSON 保存在 `benchmarks/parameter-runs/`。
+
+> `robust` 会启用文档去畸变，测试显著更慢；多组 DPI 和线程参数会产生笛卡尔积，请控制测试规模。
+
 ## 测试
 
 ```bash
 uv run --project cpu pytest -q
 ```
 
-测试使用假模型覆盖结果适配、输出路由和 PDF 混合流程，不要求每次测试都下载 OCR 模型。
+测试使用假模型覆盖结果适配、输出路由、参数测试程序和 PDF 混合流程，不要求每次测试都下载 OCR 模型。

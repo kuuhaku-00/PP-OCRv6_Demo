@@ -17,5 +17,7 @@ logs/*
 !logs/.gitkeep
 benchmarks/cpu/*.json
 benchmarks/gpu/*.json
+benchmarks/parameter-runs/
+benchmarks/参数测试报告-*.md
 !benchmarks/cpu/.gitkeep
 !benchmarks/gpu/.gitkeep
