@@ -1,5 +1,7 @@
 # PP-OCRv6 本地 OCR
 
+[https://huggingface.co/collections/PaddlePaddle/pp-ocrv6](https://huggingface.co/collections/PaddlePaddle/pp-ocrv6)
+
 本项目使用 PP-OCRv6 实现图片、PDF 和目录批量 OCR。工程结构参考 `../ocr-VL1.6`，CPU/GPU 环境隔离，并通过根目录 `ocr.py` 统一调用。
 
 输出 Markdown 的定位是**便于阅读的文字结果**。本项目不实现版面分析、表格结构恢复或富文档还原。
